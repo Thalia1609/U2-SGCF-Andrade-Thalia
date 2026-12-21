@@ -1,0 +1,646 @@
+{
+  "info": {
+    "_postman_id": "9f4a1b6d-f285-440c-8348-750ccd994c40",
+    "name": "U2_SGCF_Andrade_Thalia",
+    "description": "Pruebas de la API REST de clientes del SGCF (Spring Boot). Ejecutar en orden con el Collection Runner.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:8080"
+    },
+    {
+      "key": "clienteId",
+      "value": "6"
+    }
+  ],
+  "item": [
+    {
+      "name": "1. Operaciones REST (CRUD)",
+      "item": [
+        {
+          "name": "01 - Registrar cliente persona natural (201)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Código HTTP 201\", () => pm.response.to.have.status(201));",
+                  "pm.test(\"Incluye encabezado Location\", () => pm.response.to.have.header(\"Location\"));",
+                  "const j = pm.response.json();",
+                  "pm.collectionVariables.set(\"clienteId\", j.id);",
+                  "pm.test(\"Código CLI-0000 y estado activo\", () => { pm.expect(j.codigo).to.match(/^CLI-\\d{4}$/); pm.expect(j.activo).to.eql(true); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/clientes",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "clientes"
+              ]
+            },
+            "description": "Registra un cliente NATURAL con cédula de 10 dígitos. Se espera 201 Created, encabezado Location y el ID generado automáticamente.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"identificacion\": \"1700000010\",\n  \"tipoCliente\": \"NATURAL\",\n  \"nombre\": \"María Fernanda Loor\",\n  \"correo\": \"maria.loor@example.com\",\n  \"telefono\": \"0996666666\",\n  \"direccion\": \"Av. Pichincha 456\",\n  \"ciudad\": \"Quevedo\",\n  \"limiteCredito\": 1500.0,\n  \"activo\": true\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "02 - Registrar cliente empresa (201)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Código HTTP 201\", () => pm.response.to.have.status(201));",
+                  "pm.test(\"Tipo EMPRESA\", () => pm.expect(pm.response.json().tipoCliente).to.eql(\"EMPRESA\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/clientes",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "clientes"
+              ]
+            },
+            "description": "Registra un cliente EMPRESA con RUC de 13 dígitos y un límite de crédito alto (permitido para empresas).",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"identificacion\": \"1790000011001\",\n  \"tipoCliente\": \"EMPRESA\",\n  \"nombre\": \"Importadora Pacífico S.A.\",\n  \"correo\": \"info@pacifico.example.com\",\n  \"telefono\": \"042345678\",\n  \"direccion\": \"Av. Las Aguas 321\",\n  \"ciudad\": \"Guayaquil\",\n  \"limiteCredito\": 18000.0,\n  \"activo\": true\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "03 - Consultar todos los clientes (200)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Código HTTP 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Hay 7 o más clientes\", () => pm.expect(pm.response.json().length).to.be.at.least(7));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/clientes",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "clientes"
+              ]
+            },
+            "description": "Lista todos los clientes de la colección en memoria: los 5 iniciales más los 2 registrados en las pruebas 01 y 02."
+          }
+        },
+        {
+          "name": "04 - Consultar un cliente por ID (200)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Código HTTP 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Coincide el ID\", () => pm.expect(pm.response.json().id).to.eql(Number(pm.collectionVariables.get(\"clienteId\"))));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/clientes/{{clienteId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "clientes",
+                "{{clienteId}}"
+              ]
+            },
+            "description": "Consulta el cliente creado en la prueba 01 con el ID guardado en la variable clienteId."
+          }
+        },
+        {
+          "name": "05 - Actualizar cliente (PUT) (200)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Código HTTP 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Ciudad y límite actualizados\", () => { const j = pm.response.json(); pm.expect(j.ciudad).to.eql(\"Guayaquil\"); pm.expect(j.limiteCredito).to.eql(2500); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/clientes/{{clienteId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "clientes",
+                "{{clienteId}}"
+              ]
+            },
+            "description": "Reemplaza los datos del cliente: cambia la ciudad a Guayaquil, el teléfono y el límite de crédito a 2500.00.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"identificacion\": \"1700000010\",\n  \"tipoCliente\": \"NATURAL\",\n  \"nombre\": \"María Fernanda Loor\",\n  \"correo\": \"maria.loor@example.com\",\n  \"telefono\": \"0997777777\",\n  \"direccion\": \"Av. Pichincha 456\",\n  \"ciudad\": \"Guayaquil\",\n  \"limiteCredito\": 2500.0,\n  \"activo\": true\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "2. Vista administrativa Thymeleaf",
+      "item": [
+        {
+          "name": "06 - Vista Thymeleaf de clientes (200)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Código HTTP 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Respuesta HTML\", () => pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"text/html\"));",
+                  "pm.test(\"Contiene la tabla de clientes\", () => pm.expect(pm.response.text()).to.include(\"Total de clientes registrados\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/clientes",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "clientes"
+              ]
+            },
+            "description": "Solicita la vista administrativa HTML. La tabla se genera dinámicamente con los clientes de la colección en memoria."
+          }
+        }
+      ]
+    },
+    {
+      "name": "3. Manejo de errores",
+      "item": [
+        {
+          "name": "07 - Consultar cliente inexistente (404)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Código HTTP 404\", () => pm.response.to.have.status(404));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/clientes/999999",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "clientes",
+                "999999"
+              ]
+            },
+            "description": "Consulta un ID que no existe; el GlobalExceptionHandler responde 404 con un mensaje JSON."
+          }
+        },
+        {
+          "name": "08 - Actualizar cliente inexistente (404)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Código HTTP 404\", () => pm.response.to.have.status(404));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/clientes/999999",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "clientes",
+                "999999"
+              ]
+            },
+            "description": "Intenta actualizar un ID inexistente con un cuerpo válido: se espera 404.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"identificacion\": \"1700000077\",\n  \"tipoCliente\": \"NATURAL\",\n  \"nombre\": \"María Fernanda Loor\",\n  \"correo\": \"otro.cliente@example.com\",\n  \"telefono\": \"0997777777\",\n  \"direccion\": \"Av. Pichincha 456\",\n  \"ciudad\": \"Guayaquil\",\n  \"limiteCredito\": 2500.0,\n  \"activo\": true\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "09 - Registrar con identificación duplicada (409)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Código HTTP 409\", () => pm.response.to.have.status(409));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/clientes",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "clientes"
+              ]
+            },
+            "description": "Regla de negocio 1: la identificación debe ser única. Se repite la cédula 1700000010 registrada en la prueba 01.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"identificacion\": \"1700000010\",\n  \"tipoCliente\": \"NATURAL\",\n  \"nombre\": \"María Fernanda Loor\",\n  \"correo\": \"correo.distinto@example.com\",\n  \"telefono\": \"0996666666\",\n  \"direccion\": \"Av. Pichincha 456\",\n  \"ciudad\": \"Quevedo\",\n  \"limiteCredito\": 1500.0,\n  \"activo\": true\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "10 - Registrar con correo duplicado (409)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Código HTTP 409\", () => pm.response.to.have.status(409));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/clientes",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "clientes"
+              ]
+            },
+            "description": "Regla de negocio 1: el correo debe ser único. Se repite maria.loor@example.com con otra identificación.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"identificacion\": \"1700000012\",\n  \"tipoCliente\": \"NATURAL\",\n  \"nombre\": \"María Fernanda Loor\",\n  \"correo\": \"maria.loor@example.com\",\n  \"telefono\": \"0996666666\",\n  \"direccion\": \"Av. Pichincha 456\",\n  \"ciudad\": \"Quevedo\",\n  \"limiteCredito\": 1500.0,\n  \"activo\": true\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "11 - Registrar con datos inválidos (400)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Código HTTP 400\", () => pm.response.to.have.status(400));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/clientes",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "clientes"
+              ]
+            },
+            "description": "Bean Validation: identificación de 3 dígitos, tipo inválido, nombre vacío, correo sin formato, teléfono no numérico y límite negativo. Se espera 400 con el detalle de cada campo.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"identificacion\": \"123\",\n  \"tipoCliente\": \"OTRO\",\n  \"nombre\": \"\",\n  \"correo\": \"no-es-correo\",\n  \"telefono\": \"abc\",\n  \"direccion\": \"\",\n  \"ciudad\": \"\",\n  \"limiteCredito\": -5\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "12 - Regla de negocio: EMPRESA con cédula (400)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Código HTTP 400\", () => pm.response.to.have.status(400));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/clientes",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "clientes"
+              ]
+            },
+            "description": "Regla de negocio 2: un cliente EMPRESA debe tener RUC de 13 dígitos. Se envía una cédula de 10 dígitos y se espera 400.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"identificacion\": \"1700000013\",\n  \"tipoCliente\": \"EMPRESA\",\n  \"nombre\": \"María Fernanda Loor\",\n  \"correo\": \"empresa.invalida@example.com\",\n  \"telefono\": \"0996666666\",\n  \"direccion\": \"Av. Pichincha 456\",\n  \"ciudad\": \"Quevedo\",\n  \"limiteCredito\": 1500.0,\n  \"activo\": true\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "13 - Regla de negocio: crédito excesivo (400)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Código HTTP 400\", () => pm.response.to.have.status(400));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/clientes",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "clientes"
+              ]
+            },
+            "description": "Regla de negocio 3: un cliente NATURAL no puede tener límite de crédito superior a 5000.00. Se envía 9000.00 y se espera 400.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"identificacion\": \"1700000014\",\n  \"tipoCliente\": \"NATURAL\",\n  \"nombre\": \"María Fernanda Loor\",\n  \"correo\": \"credito.alto@example.com\",\n  \"telefono\": \"0996666666\",\n  \"direccion\": \"Av. Pichincha 456\",\n  \"ciudad\": \"Quevedo\",\n  \"limiteCredito\": 9000.0,\n  \"activo\": true\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "4. Eliminación",
+      "item": [
+        {
+          "name": "14 - Eliminar cliente (204)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Código HTTP 204\", () => pm.response.to.have.status(204));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/clientes/{{clienteId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "clientes",
+                "{{clienteId}}"
+              ]
+            },
+            "description": "Elimina el cliente creado en la prueba 01. Se espera 204 No Content, sin cuerpo."
+          }
+        },
+        {
+          "name": "15 - Consultar cliente eliminado (404)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Código HTTP 404\", () => pm.response.to.have.status(404));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/clientes/{{clienteId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "clientes",
+                "{{clienteId}}"
+              ]
+            },
+            "description": "Confirma que el registro eliminado ya no existe en la colección: 404."
+          }
+        },
+        {
+          "name": "16 - Eliminar cliente inexistente (404)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Código HTTP 404\", () => pm.response.to.have.status(404));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/clientes/999999",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "clientes",
+                "999999"
+              ]
+            },
+            "description": "Intenta eliminar un ID inexistente: se espera 404."
+          }
+        }
+      ]
+    }
+  ]
+}
