@@ -1,0 +1,11 @@
+$kind: http-request
+description: "Lista todos los clientes de la colección en memoria: los 5 iniciales más los 2 registrados en las pruebas 01 y 02."
+url: "{{baseUrl}}/api/clientes"
+method: GET
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test("Código HTTP 200", () => pm.response.to.have.status(200));
+      pm.test("Hay 7 o más clientes", () => pm.expect(pm.response.json().length).to.be.at.least(7));
+    language: text/javascript
+order: 3000

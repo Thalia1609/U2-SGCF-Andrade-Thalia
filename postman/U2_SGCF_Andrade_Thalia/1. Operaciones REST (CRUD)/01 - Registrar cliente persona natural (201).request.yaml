@@ -1,0 +1,30 @@
+$kind: http-request
+description: Registra un cliente NATURAL con cédula de 10 dígitos. Se espera 201 Created, encabezado Location y el ID generado automáticamente.
+url: "{{baseUrl}}/api/clientes"
+method: POST
+headers:
+  Content-Type: application/json
+body:
+  type: json
+  content: |-
+    {
+      "identificacion": "1700000010",
+      "tipoCliente": "NATURAL",
+      "nombre": "María Fernanda Loor",
+      "correo": "maria.loor@example.com",
+      "telefono": "0996666666",
+      "direccion": "Av. Pichincha 456",
+      "ciudad": "Quevedo",
+      "limiteCredito": 1500.0,
+      "activo": true
+    }
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test("Código HTTP 201", () => pm.response.to.have.status(201));
+      pm.test("Incluye encabezado Location", () => pm.response.to.have.header("Location"));
+      const j = pm.response.json();
+      pm.collectionVariables.set("clienteId", j.id);
+      pm.test("Código CLI-0000 y estado activo", () => { pm.expect(j.codigo).to.match(/^CLI-\d{4}$/); pm.expect(j.activo).to.eql(true); });
+    language: text/javascript
+order: 1000

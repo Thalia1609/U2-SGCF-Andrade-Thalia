@@ -1,0 +1,27 @@
+$kind: http-request
+description: Registra un cliente EMPRESA con RUC de 13 dígitos y un límite de crédito alto (permitido para empresas).
+url: "{{baseUrl}}/api/clientes"
+method: POST
+headers:
+  Content-Type: application/json
+body:
+  type: json
+  content: |-
+    {
+      "identificacion": "1790000011001",
+      "tipoCliente": "EMPRESA",
+      "nombre": "Importadora Pacífico S.A.",
+      "correo": "info@pacifico.example.com",
+      "telefono": "042345678",
+      "direccion": "Av. Las Aguas 321",
+      "ciudad": "Guayaquil",
+      "limiteCredito": 18000.0,
+      "activo": true
+    }
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test("Código HTTP 201", () => pm.response.to.have.status(201));
+      pm.test("Tipo EMPRESA", () => pm.expect(pm.response.json().tipoCliente).to.eql("EMPRESA"));
+    language: text/javascript
+order: 2000

@@ -1,0 +1,5 @@
+$kind: collection
+description: Pruebas de la API REST de clientes del SGCF (Spring Boot). Ejecutar en orden con el Collection Runner.
+variables:
+  baseUrl: http://localhost:8080
+  clienteId: "6"

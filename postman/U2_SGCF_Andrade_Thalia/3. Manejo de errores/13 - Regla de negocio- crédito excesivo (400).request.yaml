@@ -1,0 +1,26 @@
+$kind: http-request
+name: "13 - Regla de negocio: crédito excesivo (400)"
+description: "Regla de negocio 3: un cliente NATURAL no puede tener límite de crédito superior a 5000.00. Se envía 9000.00 y se espera 400."
+url: "{{baseUrl}}/api/clientes"
+method: POST
+headers:
+  Content-Type: application/json
+body:
+  type: json
+  content: |-
+    {
+      "identificacion": "1700000014",
+      "tipoCliente": "NATURAL",
+      "nombre": "María Fernanda Loor",
+      "correo": "credito.alto@example.com",
+      "telefono": "0996666666",
+      "direccion": "Av. Pichincha 456",
+      "ciudad": "Quevedo",
+      "limiteCredito": 9000.0,
+      "activo": true
+    }
+scripts:
+  - type: afterResponse
+    code: pm.test("Código HTTP 400", () => pm.response.to.have.status(400));
+    language: text/javascript
+order: 7000

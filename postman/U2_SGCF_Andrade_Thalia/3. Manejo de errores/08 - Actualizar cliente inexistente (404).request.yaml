@@ -1,0 +1,25 @@
+$kind: http-request
+description: "Intenta actualizar un ID inexistente con un cuerpo válido: se espera 404."
+url: "{{baseUrl}}/api/clientes/999999"
+method: PUT
+headers:
+  Content-Type: application/json
+body:
+  type: json
+  content: |-
+    {
+      "identificacion": "1700000077",
+      "tipoCliente": "NATURAL",
+      "nombre": "María Fernanda Loor",
+      "correo": "otro.cliente@example.com",
+      "telefono": "0997777777",
+      "direccion": "Av. Pichincha 456",
+      "ciudad": "Guayaquil",
+      "limiteCredito": 2500.0,
+      "activo": true
+    }
+scripts:
+  - type: afterResponse
+    code: pm.test("Código HTTP 404", () => pm.response.to.have.status(404));
+    language: text/javascript
+order: 2000
